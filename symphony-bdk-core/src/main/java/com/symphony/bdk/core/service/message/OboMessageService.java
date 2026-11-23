@@ -308,7 +308,8 @@ public interface OboMessageService {
    * <p>On top of the text and stream, the query can restrict the search to a time range
    * ({@code fromDate}/{@code toDate}, epoch milliseconds) and select the hybrid ranking {@code mode}. When
    * {@code mode} is {@code advanced}, both {@code semanticWeight} and {@code exactWeight} (0 to 100) must be set.
-   * In any other mode, {@code semanticWeight} and {@code exactWeight} are ignored.
+   * In any other mode, {@code semanticWeight} and {@code exactWeight} are ignored. It can also be restricted to
+   * streams of some {@code channels} and to internal or external streams ({@code audience}).
    *
    * @param query      the semantic search query.
    * @param pagination the skip and limit for pagination.

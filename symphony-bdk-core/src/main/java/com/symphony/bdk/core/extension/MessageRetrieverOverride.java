@@ -72,6 +72,9 @@ public interface MessageRetrieverOverride {
       throw new UnsupportedOperationException(
           "Semantic search with a mode other than balanced is not supported by this override");
     }
+    if ((query.getChannels() != null && !query.getChannels().isEmpty()) || query.getAudience() != null) {
+      throw new UnsupportedOperationException("Semantic search with room filters is not supported by this override");
+    }
     if (query.getFromDate() != null || query.getToDate() != null) {
       return searchMessagesSemantic(session, query.getText(), query.getThreadId(),
           query.getFromDate() != null ? Instant.ofEpochMilli(query.getFromDate()) : null,
