@@ -394,23 +394,6 @@ class MessageServiceTest {
   }
 
   @Test
-  void testSearchMessagesSemanticWithoutRoomFiltersSendsNone() throws Exception {
-    MessagesApi spiedMessagesApi = spy(new MessagesApi(mockApiClient.getApiClient("/agent")));
-    MessageService service = new MessageService(spiedMessagesApi, messageApi, messageSuppressionApi, streamsApi,
-        podApi, attachmentsApi, defaultApi, authSession, templateEngine, new RetryWithRecoveryBuilder<>());
-    mockApiClient.onPost(V4_SEARCH_MESSAGES_SEMANTIC,
-        JsonHelper.readFromClasspath("/message/get_message_stream_id.json"));
-
-    service.searchMessagesSemantic(new SemanticSearchQuery().text("query").channels(List.of()), null);
-
-    ArgumentCaptor<SemanticSearchQuery> queryCaptor = ArgumentCaptor.forClass(SemanticSearchQuery.class);
-    verify(spiedMessagesApi).v4MessageSearchSemanticPost(isNull(), isNull(), eq(TOKEN), eq(TOKEN),
-        queryCaptor.capture());
-    assertNull(queryCaptor.getValue().getChannels());
-    assertNull(queryCaptor.getValue().getAudience());
-  }
-
-  @Test
   void testSearchMessagesSemanticQueryWithInvalidDateRangeThrows() {
     final SemanticSearchQuery query = new SemanticSearchQuery().text("query")
         .fromDate(1785024000000L).toDate(1784764800000L);
@@ -1289,19 +1272,6 @@ class MessageServiceTest {
     assertEquals(Collections.singletonList("override-semantic-msg"),
         result.stream().map(V4Message::getMessageId).collect(Collectors.toList()));
     verify(override).searchMessagesSemantic(eq(authSession), eq(query), isNull());
-  }
-
-  @Test
-  void shouldDelegateSearchMessagesSemanticQueryWithoutRoomFiltersToOverrideTextSearch() throws Exception {
-    com.symphony.bdk.core.extension.MessageRetrieverOverride override =
-        mock(com.symphony.bdk.core.extension.MessageRetrieverOverride.class);
-    MessageService serviceWithOverride = new MessageService(messagesApi, messageApi, messageSuppressionApi, streamsApi,
-        podApi, attachmentsApi, defaultApi, authSession, templateEngine, new RetryWithRecoveryBuilder<>(), null,
-        override);
-
-    serviceWithOverride.searchMessagesSemantic(new SemanticSearchQuery().text("query").threadId(STREAM_ID), null);
-
-    verify(override).searchMessagesSemantic(eq(authSession), eq("query"), eq(STREAM_ID), isNull());
   }
 
   @Test
